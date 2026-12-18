@@ -1,0 +1,92 @@
+html<!DOCTYPE html>
+<html>
+<head>
+<title>Book Detail</title>
+<style>
+body { font-family: Arial; background: #f4f4f4; margin: 0; }
+header { background: #1a2a4a; color: white; padding: 20px; text-align: center; }
+nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
+.container { max-width: 900px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; }
+.card { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 8px; }
+select { padding: 10px; width: 100%; font-size: 16px; margin: 10px 0; }
+footer { text-align: center; padding: 15px; background: #ddd; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Book Detail</h1>
+<nav>
+<a href="index.html">Home</a>
+<a href="catalogue.html">Catalogue</a>
+<a href="detail.html">Detail</a>
+</nav>
+</header>
+
+<div class="container">
+<h2>Select a Book</h2>
+<select id="bookSelect" onchange="showDetail(this.value)">
+<option value="">-- Select Book --</option>
+</select>
+<div id="detail">
+<p>Upar se koi ek book select karo, uska pura detail yaha aa jayega.</p>
+</div>
+</div>
+
+<footer><a href="index.html">Back to Home</a> | Sample collection only</footer>
+
+<script>
+let xmlString = `<collection>
+  <book id="B001"><title>The Alchemist</title><author>Paulo Coelho</author><publisher>HarperCollins</publisher><year>1988</year><category>Fiction</category><language>English</language><description>A young shepherd follows his dream to find treasure and his personal legend.</description></book>
+  <book id="B002"><title>Atomic Habits</title><author>James Clear</author><publisher>Penguin</publisher><year>2018</year><category>Self-Help</category><language>English</language><description>Small changes, remarkable results. A guide to building good habits.</description></book>
+  <book id="B003"><title>Wings of Fire</title><author>A.P.J. Abdul Kalam</author><publisher>Universities Press</publisher><year>1999</year><category>Biography</category><language>English</language><description>Autobiography of Dr. Kalam, from childhood to India's missile program.</description></book>
+  <book id="B004"><title>Godan</title><author>Munshi Premchand</author><publisher>Lokbharti</publisher><year>1936</year><category>Fiction</category><language>Hindi</language><description>Story of Hori, a poor farmer and his struggle for dignity.</description></book>
+  <book id="B005"><title>Rich Dad Poor Dad</title><author>Robert Kiyosaki</author><publisher>Plata</publisher><year>1997</year><category>Finance</category><language>English</language><description>What the rich teach their kids about money.</description></book>
+  <book id="B006"><title>Harry Potter</title><author>J.K. Rowling</author><publisher>Bloomsbury</publisher><year>1997</year><category>Fantasy</category><language>English</language><description>A young boy discovers he is a wizard and joins Hogwarts.</description></book>
+</collection>`;
+
+let xml = new DOMParser().parseFromString(xmlString, 'text/xml');
+let books = xml.getElementsByTagName('book');
+let booksMap = {};
+
+for(let b of books){
+  let id = b.getAttribute('id');
+  booksMap[id] = {
+    id: id,
+    title: b.getElementsByTagName('title')[0].textContent,
+    author: b.getElementsByTagName('author')[0].textContent,
+    publisher: b.getElementsByTagName('publisher')[0].textContent,
+    year: b.getElementsByTagName('year')[0].textContent,
+    category: b.getElementsByTagName('category')[0].textContent,
+    language: b.getElementsByTagName('language')[0].textContent,
+    desc: b.getElementsByTagName('description')[0].textContent
+  };
+  document.getElementById('bookSelect').innerHTML += `<option value="${id}">${booksMap[id].title} - ${booksMap[id].author}</option>`;
+}
+
+// Agar catalogue se click karke aaya hai to auto-select
+let params = new URLSearchParams(location.search);
+if(params.get('id')){
+  document.getElementById('bookSelect').value = params.get('id');
+  showDetail(params.get('id'));
+}
+
+function showDetail(id){
+  if(!id) return;
+  let b = booksMap[id];
+  document.getElementById('detail').innerHTML = `
+    <div class="card">
+      <h3>${b.title} (${b.id})</h3>
+      <p><b>Author:</b> ${b.author}</p>
+      <p><b>Publisher:</b> ${b.publisher}</p>
+      <p><b>Year:</b> ${b.year}</p>
+      <p><b>Category:</b> ${b.category}</p>
+      <p><b>Language:</b> ${b.language}</p>
+      <h4>Description:</h4>
+      <p>${b.desc}</p>
+    </div>`;
+}
+</script>
+
+</body>
+</html>

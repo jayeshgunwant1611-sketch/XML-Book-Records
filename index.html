@@ -1,0 +1,84 @@
+html<!DOCTYPE html>
+<html>
+<head>
+<title>Book Records - Home</title>
+<style>
+body { font-family: Arial; background: #f4f4f4; margin: 0; }
+header { background: #1a2a4a; color: white; padding: 20px; text-align: center; }
+nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
+.container { max-width: 900px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; }
+.card { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 8px; }
+footer { text-align: center; padding: 15px; background: #ddd; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>📚 XML Book Records</h1>
+<nav>
+<a href="index.html">Home</a>
+<a href="catalogue.html">Catalogue</a>
+<a href="detail.html">Detail</a>
+</nav>
+</header>
+
+<div class="container">
+<h2>Welcome to Book Collection</h2>
+<p>This website organises a sample collection of books using XML data. You can browse all books, filter by category, year and author.</p>
+
+<h3>Total Books in Collection: <span id="total">0</span></h3>
+
+<h3>Category-wise Display</h3>
+<div id="categories"></div>
+
+<h3>Structure of a Book Record (XML)</h3>
+<pre>
+&lt;book id="B001"&gt;
+  &lt;title&gt;...&lt;/title&gt;
+  &lt;author&gt;...&lt;/author&gt;
+  &lt;publisher&gt;...&lt;/publisher&gt;
+  &lt;year&gt;...&lt;/year&gt;
+  &lt;category&gt;...&lt;/category&gt;
+  &lt;language&gt;...&lt;/language&gt;
+  &lt;description&gt;...&lt;/description&gt;
+&lt;/book&gt;
+</pre>
+
+<h3>Rules for Valid Book Information</h3>
+<ul>
+<li>Every book must have a unique ID like B001</li>
+<li>Title and Author cannot be empty</li>
+<li>Year must be 4-digit number</li>
+<li>Category and Language must be present</li>
+</ul>
+</div>
+
+<footer>This is a sample collection for educational purpose only.</footer>
+
+<script>
+let xmlString = `<collection>
+  <book id="B001"><title>The Alchemist</title><author>Paulo Coelho</author><publisher>HarperCollins</publisher><year>1988</year><category>Fiction</category><language>English</language><description>A young shepherd follows his dream.</description></book>
+  <book id="B002"><title>Atomic Habits</title><author>James Clear</author><publisher>Penguin</publisher><year>2018</year><category>Self-Help</category><language>English</language><description>Small changes, remarkable results.</description></book>
+  <book id="B003"><title>Wings of Fire</title><author>A.P.J. Abdul Kalam</author><publisher>Universities Press</publisher><year>1999</year><category>Biography</category><language>English</language><description>Autobiography of Dr. Kalam.</description></book>
+  <book id="B004"><title>Godan</title><author>Munshi Premchand</author><publisher>Lokbharti</publisher><year>1936</year><category>Fiction</category><language>Hindi</language><description>Story of Hori, a poor farmer.</description></book>
+  <book id="B005"><title>Rich Dad Poor Dad</title><author>Robert Kiyosaki</author><publisher>Plata</publisher><year>1997</year><category>Finance</category><language>English</language><description>What the rich teach their kids.</description></book>
+  <book id="B006"><title>Harry Potter</title><author>J.K. Rowling</author><publisher>Bloomsbury</publisher><year>1997</year><category>Fantasy</category><language>English</language><description>A young boy discovers he is a wizard.</description></book>
+</collection>`;
+
+let xml = new DOMParser().parseFromString(xmlString, 'text/xml');
+let books = xml.getElementsByTagName('book');
+document.getElementById('total').innerText = books.length;
+let cats = {};
+for(let b of books){
+  let c = b.getElementsByTagName('category')[0].textContent;
+  cats[c] = (cats[c] || 0) + 1;
+}
+let h = '';
+for(let k in cats){
+  h += `<div class="card"><b>${k}</b> - ${cats[k]} books</div>`;
+}
+document.getElementById('categories').innerHTML = h;
+</script>
+
+</body>
+</html

@@ -1,0 +1,99 @@
+html<!DOCTYPE html>
+<html>
+<head>
+<title>Catalogue</title>
+<style>
+body { font-family: Arial; background: #f4f4f4; margin: 0; }
+header { background: #1a2a4a; color: white; padding: 20px; text-align: center; }
+nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
+.container { max-width: 900px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+th { background: #1a2a4a; color: white; }
+select { padding: 8px 12px; margin: 5px; }
+footer { text-align: center; padding: 15px; background: #ddd; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Book Catalogue</h1>
+<nav>
+<a href="index.html">Home</a>
+<a href="catalogue.html">Catalogue</a>
+<a href="detail.html">Detail</a>
+</nav>
+</header>
+
+<div class="container">
+<h2>All Book Records</h2>
+
+<label>Filter by Year:</label>
+<select id="yearFilter" onchange="render()">
+<option value="">All Years</option>
+</select>
+
+<label>Filter by Author:</label>
+<select id="authorFilter" onchange="render()">
+<option value="">All Authors</option>
+</select>
+
+<p id="list">Loading...</p>
+
+<h3>Complete Book List Table</h3>
+<table>
+<thead>
+<tr><th>ID</th><th>Title</th><th>Author</th><th>Publisher</th><th>Year</th><th>Category</th><th>Language</th><th>Action</th></tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+
+<footer><a href="index.html">Back to Home</a> | Sample collection only</footer>
+
+<script>
+let xmlString = `<collection>
+  <book id="B001"><title>The Alchemist</title><author>Paulo Coelho</author><publisher>HarperCollins</publisher><year>1988</year><category>Fiction</category><language>English</language><description>A young shepherd follows his dream.</description></book>
+  <book id="B002"><title>Atomic Habits</title><author>James Clear</author><publisher>Penguin</publisher><year>2018</year><category>Self-Help</category><language>English</language><description>Small changes, remarkable results.</description></book>
+  <book id="B003"><title>Wings of Fire</title><author>A.P.J. Abdul Kalam</author><publisher>Universities Press</publisher><year>1999</year><category>Biography</category><language>English</language><description>Autobiography of Dr. Kalam.</description></book>
+  <book id="B004"><title>Godan</title><author>Munshi Premchand</author><publisher>Lokbharti</publisher><year>1936</year><category>Fiction</category><language>Hindi</language><description>Story of Hori, a poor farmer.</description></book>
+  <book id="B005"><title>Rich Dad Poor Dad</title><author>Robert Kiyosaki</author><publisher>Plata</publisher><year>1997</year><category>Finance</category><language>English</language><description>What the rich teach their kids.</description></book>
+  <book id="B006"><title>Harry Potter</title><author>J.K. Rowling</author><publisher>Bloomsbury</publisher><year>1997</year><category>Fantasy</category><language>English</language><description>A young boy discovers he is a wizard.</description></book>
+</collection>`;
+
+let xml = new DOMParser().parseFromString(xmlString, 'text/xml');
+let books = xml.getElementsByTagName('book');
+let allBooks = [];
+let years = new Set();
+let authors = new Set();
+
+for(let b of books){
+  let obj = {
+    id: b.getAttribute('id'),
+    title: b.getElementsByTagName('title')[0].textContent,
+    author: b.getElementsByTagName('author')[0].textContent,
+    publisher: b.getElementsByTagName('publisher')[0].textContent,
+    year: b.getElementsByTagName('year')[0].textContent,
+    category: b.getElementsByTagName('category')[0].textContent,
+    language: b.getElementsByTagName('language')[0].textContent
+  };
+  allBooks.push(obj);
+  years.add(obj.year);
+  authors.add(obj.author);
+}
+
+years.forEach(y => document.getElementById('yearFilter').innerHTML += `<option>${y}</option>`);
+authors.forEach(a => document.getElementById('authorFilter').innerHTML += `<option>${a}</option>`);
+render();
+
+function render(){
+  let y = document.getElementById('yearFilter').value;
+  let a = document.getElementById('authorFilter').value;
+  let filtered = allBooks.filter(b => (!y || b.year == y) && (!a || b.author == a));
+  document.getElementById('tableBody').innerHTML = filtered.map(b => `<tr><td>${b.id}</td><td>${b.title}</td><td>${b.author}</td><td>${b.publisher}</td><td>${b.year}</td><td>${b.category}</td><td>${b.language}</td><td><a href="detail.html?id=${b.id}">View Detail</a></td></tr>`).join('');
+  document.getElementById('list').innerHTML = `Showing ${filtered.length} books`;
+}
+</script>
+
+</body>
+</html>
